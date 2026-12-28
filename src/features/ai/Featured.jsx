@@ -17,6 +17,8 @@ export function Featured({ en }) {
       <a
         className="source"
         href={"https://github.com/gecinco/" + slugs[active]}
+        target="_blank"
+        rel="noopener noreferrer"
       >
         {en ? "View source" : "Ver código"} ↗
       </a>
