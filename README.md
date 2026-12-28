@@ -1,35 +1,42 @@
 # Gabriel de Oliveira
 
-Bilingual React portfolio with a live GitHub project list and three interactive experiments in applied AI.
+[Open the portfolio](https://gecinco.github.io/portfolio/) · [LinkedIn](https://www.linkedin.com/in/gabrieloliveir/)
 
-Open index.html in a browser. The build bundles React and CSS, so the demos work offline. Public repository metadata refreshes every 15 minutes while the page is visible. If GitHub is unreachable, the page uses its last successful response or a curated list. Featured projects are excluded from pagination.
+I built this site to let people try my projects before reading the code. Start with the missing ticket in Ops Agent, or ask Venue RAG for a Wi-Fi password that is missing from the guide.
 
-## Try the demos
+## Local development
 
-- [Venue RAG](https://github.com/gecinco/venue-rag) retrieves policy excerpts using BM25. Compare a refund request with a question about Wi-Fi.
-- [Ops Agent](https://github.com/gecinco/ops-agent) simulates read-only order checks. Compare EV-101 and EV-102, then request a cancellation.
-- [Prompt Bench](https://github.com/gecinco/prompt-bench) compares two routing rules on 12 examples. Browser scores describe rules, not LLM performance.
+Use Node.js 22+ and npm.
+
+```sh
+npm install
+npm run dev
+npm test
+npm run build
+npm run preview
+```
+
+## Where things live
+
+- [src/App.jsx](src/App.jsx) composes the page and manages the language.
+- [src/features](src/features) groups the AI demos, project browser and ticket classifier by feature.
+- [src/data](src/data) holds profile links and bilingual project copy. [src/services/github.js](src/services/github.js) loads the public repository list. The browser keeps a 15-minute cache and a fallback list.
+- [src/styles](src/styles) contains the responsive layout. [tests](tests) covers the classifiers, search and GitHub integration.
+- [scripts](scripts) contains the Pages export and the optional Python bridge.
+
+## Publishing
+
+GitHub Pages serves main at the repository root. Edit src/index.html and the React source. Run npm run build and commit the generated index.html and assets/ with your changes. Vite writes its intermediate build to dist/. The exported files use relative URLs with content-based versions.
 
 ## Optional local inference
 
-Clone the three linked repositories alongside this repository, keeping their original folder names. Use Python 3.11+ and a running Ollama instance. Run the following from this directory.
+The public demos run in the browser. Venue RAG uses BM25, Ops Agent simulates read-only calls, and Prompt Bench scores routing rules on 12 tickets. These scores measure the rules only.
 
-~~~sh
+Clone [venue-rag](https://github.com/gecinco/venue-rag), [ops-agent](https://github.com/gecinco/ops-agent) and [prompt-bench](https://github.com/gecinco/prompt-bench) beside this folder. Use the package-based versions of all three. With Python 3.11+ and Ollama running locally, run the following from the portfolio directory.
+
+```sh
 ollama pull qwen3:4b
-python serve_ai.py
-~~~
+python scripts/serve_ai.py
+```
 
-Visit http://127.0.0.1:8050 and enable Ollama. The server only binds to loopback. Keep it local. The benchmark makes 26 sequential model calls. All examples are fictional.
-
-## Development
-
-Use Node.js 22+ and run the following in this directory.
-
-~~~sh
-npm install
-node test.mjs
-node test-integrations.mjs
-npm run build
-~~~
-
-The build regenerates index.html. Keep the offline fixtures in lab.mjs in sync with the Python projects.
+At http://127.0.0.1:8050 enable Ollama to use the Python implementations. Prompt Bench makes 26 sequential model calls. Keep this server local. All event and support data is fictional.

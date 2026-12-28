@@ -1,18 +1,16 @@
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from importlib.util import spec_from_file_location, module_from_spec
+from importlib import import_module
 from threading import Lock
 import sys, json
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 HOST = '127.0.0.1:8050'
-sys.path.insert(0, str(ROOT.parent/'venue-rag'))
 projects = {}
 busy = Lock()
-for slug in ('venue-rag', 'ops-agent', 'prompt-bench'):
-    spec = spec_from_file_location(slug, ROOT.parent/slug/'project.py')
-    module = module_from_spec(spec)
-    spec.loader.exec_module(module)
+for slug, domain in [('venue-rag','retrieval'),('ops-agent','agent'),('prompt-bench','benchmark')]:
+    sys.path.insert(0, str(ROOT.parent / slug))
+    module = import_module(f"{slug.replace('-', '_')}.{domain}")
     projects['/run/'+slug] = module.run
 
 class Handler(BaseHTTPRequestHandler):
@@ -28,7 +26,17 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.headers.get('Host') != HOST or self.path not in ('/', '/index.html'):
+        if self.headers.get('Host') != HOST:
+            return self.respond(403,{})
+        path = self.path.split('?',1)[0]
+        if path in ('/assets/site.js','/assets/site.css'):
+            body = (ROOT / path[1:]).read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type','text/javascript' if path.endswith('.js') else 'text/css')
+            self.send_header('Content-Length',str(len(body)))
+            self.end_headers()
+            return self.wfile.write(body)
+        if path not in ('/', '/index.html'):
             return self.respond(404,{})
         site = (ROOT/'index.html').read_text('utf8')
         self.respond(200,site.replace('<body>', '<meta name="local-demo" content="1"><body>',1))
