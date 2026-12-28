@@ -5,9 +5,13 @@ import { TicketLab } from "./features/tickets/TicketLab.jsx";
 import { Projects } from "./features/projects/Projects.jsx";
 export function App() {
   const [en, setEnglish] = useState(false);
+  const title = en
+    ? "Full Stack Developer & AI Engineer"
+    : "Desenvolvedor Full Stack & Engenheiro de IA";
   useEffect(() => {
     document.documentElement.lang = en ? "en" : "pt-BR";
-  }, [en]);
+    document.title = "Gabriel de Oliveira · " + title;
+  }, [en, title]);
   return (
     <main>
       <header>
@@ -25,10 +29,8 @@ export function App() {
       </header>
       <div className="intro">
         <div className="bio">
-          <h1>
-            {en ? "Full stack" : "Desenvolvedor"}
-            <br />
-            {en ? "developer." : "full stack."}
+          <h1 style={{ fontSize: "clamp(34px, 4.5vw, 58px)", textWrap: "balance" }}>
+            {title}
           </h1>
           <p>
             {en
